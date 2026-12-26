@@ -1,0 +1,64 @@
+{
+  "name": "profile-cut-planner",
+  "productName": "型材下料排料工具",
+  "version": "1.0.0",
+  "description": "型材下料排料与报价桌面工具（离线版）",
+  "author": "省事儿工作室",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "cn.workbuddy.profilecut",
+    "productName": "型材下料排料工具",
+    "copyright": "Copyright (c) 2026 省事儿工作室",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "app/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "executableName": "ProfileCutPlanner",
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        },
+        {
+          "target": "zip",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "型材下料排料工具_Win11_${version}_setup.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "型材下料排料工具",
+      "language": "2052",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "型材下料排料工具_Win11_${version}_便携版.${ext}"
+    },
+    "compression": "maximum"
+  }
+}
