@@ -17,13 +17,15 @@
 
 ## 下载与运行
 
-支持 Windows 10 / 11 64 位，无需 .NET、无需安装运行库。三个版本任选其一：
+支持 Windows 10 / 11 64 位，无需 .NET、无需安装运行库。三个版本任选其一，**点下面的链接即可下载**（国内网络建议点「国内镜像」，直连 GitHub 可用的网络点「官方直链」）：
 
-| 版本 | 文件 | 说明 |
+| 版本 | 下载 | 说明 |
 | --- | --- | --- |
-| 安装版 | `型材下料排料工具_Win11_1.0.0_setup.exe` | 带安装向导，可选安装目录，自动生成桌面和开始菜单快捷方式，可在「设置 → 应用」中卸载 |
-| 便携版 | `型材下料排料工具_Win11_1.0.0_便携版.exe` | 单文件，双击直接运行，不写注册表、不留安装痕迹（每次启动自动解压到临时目录，首次稍慢几秒） |
-| 绿色版 | `型材下料排料工具_Win11_1.0.0_绿色版.zip` | 解压出文件夹，运行里面的 `ProfileCutPlanner.exe`，启动最快 |
+| 安装版 | [国内镜像](https://gh-proxy.com/https://github.com/zhaoyuzhou2023/profile-cutting-layout/releases/download/v1.0.0/_Win11_1.0.0_setup.exe) · [官方直链](https://github.com/zhaoyuzhou2023/profile-cutting-layout/releases/download/v1.0.0/_Win11_1.0.0_setup.exe) | 带安装向导，可选安装目录，自动生成桌面和开始菜单快捷方式，可在「设置 → 应用」中卸载 |
+| 便携版 | [国内镜像](https://gh-proxy.com/https://github.com/zhaoyuzhou2023/profile-cutting-layout/releases/download/v1.0.0/_Win11_1.0.0_.exe) · [官方直链](https://github.com/zhaoyuzhou2023/profile-cutting-layout/releases/download/v1.0.0/_Win11_1.0.0_.exe) | 单文件，双击直接运行，不写注册表、不留安装痕迹（每次启动自动解压到临时目录，首次稍慢几秒） |
+| 绿色版 | [国内镜像](https://gh-proxy.com/https://github.com/zhaoyuzhou2023/profile-cutting-layout/releases/download/v1.0.0/_Win11_1.0.0_.zip) · [官方直链](https://github.com/zhaoyuzhou2023/profile-cutting-layout/releases/download/v1.0.0/_Win11_1.0.0_.zip) | 解压出文件夹，运行里面的 `ProfileCutPlanner.exe`，启动最快 |
+
+也可以直接到 [Releases 页面](https://github.com/zhaoyuzhou2023/profile-cutting-layout/releases) 下载。注：上传时文件名里的中文被 GitHub 接口去掉了，下载保存的名字可能是 `_Win11_1.0.0_setup.exe` 这类短名，文件内容完全一样，可自行改名后使用。
 
 三个版本共用同一份本机数据，余料库内容不会因换版本而丢失。
 
