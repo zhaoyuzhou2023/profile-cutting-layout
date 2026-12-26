@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>型材下料排料工具 · 含报价系统 · 铝型材切割优化</title>
+<style>
+  :root{
+    --bg:#eef1f6; --card:#ffffff; --line:#dde3ec; --text:#1b2430; --muted:#64748b;
+    --brand:#1d4ed8; --brand-d:#1e40af; --teal:#0f766e; --danger:#b91c1c; --warn:#b45309;
+    --shadow:0 1px 2px rgba(16,24,40,.06), 0 8px 22px rgba(16,24,40,.07);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;
+    background:var(--bg); color:var(--text); font-size:14px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 18px;}
+  /* header */
+  .top{
+    background:linear-gradient(120deg,#111c2e 0%,#1e3a5f 55%,#1d4ed8 130%);
+    color:#fff; padding:26px 0 30px; margin-bottom:22px;
+    box-shadow:0 10px 30px rgba(17,28,46,.22);
+  }
+  .top h1{margin:0;font-size:24px;letter-spacing:.5px;font-weight:700;}
+  .top .sub{margin:6px 0 0;font-size:13px;color:#b9cbe6;}
+  .top .rule{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;}
+  .top .rule span{
+    font-size:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
+    padding:3px 10px;border-radius:20px;color:#e2ecff;
+  }
+  /* card */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:16px 18px 18px;margin-bottom:18px;}
+  .card h2{font-size:15px;margin:0 0 14px;padding-left:10px;border-left:4px solid var(--brand);line-height:1.2;}
+  .card h3{font-size:15px;margin:0;line-height:1.3;}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+  .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;}
+  label{display:block;font-size:12.5px;color:var(--muted);font-weight:600;}
+  input,select{
+    font-family:inherit;font-size:13.5px;color:var(--text);
+    border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;margin-top:5px;background:#fff;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,.12);}
+  input[type=number]{text-align:right;}
+  /* buttons */
+  button{
+    font-family:inherit;font-size:13.5px;cursor:pointer;border-radius:8px;padding:8px 15px;
+    border:1px solid var(--line);background:#fff;color:var(--text);transition:all .15s;
+  }
+  button:hover{border-color:#c3ccdb;background:#f8fafc;}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;padding:10px 26px;font-size:14.5px;}
+  button.primary:hover{background:var(--brand-d);border-color:var(--brand-d);}
+  button.mini{padding:5px 11px;font-size:12.5px;}
+  button.danger{color:var(--danger);border-color:#f0c8c8;}
+  button.danger:hover{background:#fdf2f2;border-color:#e3a5a5;}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;}
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{border:1px solid var(--line);padding:7px 9px;text-align:center;vertical-align:middle;}
+  th{background:#f1f5f9;color:#475569;font-weight:600;font-size:12.5px;}
+  tbody tr:nth-child(even){background:#fafcff;}
+  td.l{text-align:left;}
+  td.r{text-align:right;font-variant-numeric:tabular-nums;}
+  .input-table td{padding:4px 6px;}
+  .input-table input{margin-top:0;border-color:transparent;background:transparent;}
+  .input-table input:hover{border-color:var(--line);background:#fff;}
+  .input-table input:focus{border-color:var(--brand);background:#fff;}
+  .input-table td.op{width:74px;}
+  .scroll{overflow-x:auto;}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.7;}
+  .hint code{background:#f1f5f9;border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:12px;}
+  .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 18px;}
+  .actions .spacer{flex:1;}
+.actions select{width:auto;margin-top:0;padding:7px 10px;font-size:13px;}
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px;}
+  .stat{background:linear-gradient(180deg,#f8fafc,#f1f5f9);border:1px solid var(--line);border-radius:10px;padding:12px 14px;}
+  .stat .k{font-size:12px;color:var(--muted);font-weight:600;}
+  .stat .v{font-size:21px;font-weight:700;color:#0f172a;font-variant-numeric:tabular-nums;margin-top:2px;}
+  .stat .v small{font-size:12px;color:var(--muted);font-weight:500;margin-left:2px;}
+  .stat.good .v{color:var(--teal);}
+  .badge{font-size:12.5px;background:#eef4ff;color:var(--brand-d);border:1px solid #d3e0fb;border-radius:20px;padding:3px 12px;font-weight:600;}
+  .gstat{font-size:12.5px;color:var(--muted);margin:-4px 0 14px;}
+  .gstat b{color:#0f172a;font-variant-numeric:tabular-nums;}
+  /* bars */
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+  .bar-label{width:104px;flex:0 0 104px;font-size:12px;color:#475569;font-weight:600;font-variant-numeric:tabular-nums;}
+  .bar{flex:1;display:flex;height:30px;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;background:#fff;}
+  .seg{display:flex;align-items:center;justify-content:center;font-size:11px;color:#1f2937;overflow:hidden;white-space:nowrap;border-right:1px solid rgba(15,23,42,.22);}
+  .seg:last-child{border-right:none;}
+  .kerfmark{flex:0 0 2px;background:#475569;}
+  .waste{display:flex;align-items:center;justify-content:center;font-size:10.5px;color:#7b8794;
+    background:repeating-linear-gradient(45deg,#e8edf3,#e8edf3 6px,#f6f8fb 6px,#f6f8fb 12px);}
+  .bar-tail{width:96px;flex:0 0 96px;font-size:12px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .bar-tail b{color:#0f172a;}
+  .bar-tail .rec{color:var(--teal);font-weight:600;}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:2px 0 14px;}
+  .legend i{display:inline-block;width:22px;height:11px;border:1px solid #cbd5e1;border-radius:3px;vertical-align:-1px;margin-right:5px;}
+  /* 余料库直用条 */
+  .scrap-block{background:#f0fdf4;border:1px dashed #86efac;border-radius:8px;padding:10px 12px;margin:0 0 14px;}
+  .scrap-block-title{font-size:12.5px;color:#15803d;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+  .scrap-block-title .pill{background:#15803d;color:#fff;border-radius:10px;padding:1px 8px;font-size:11px;font-weight:600;}
+  .scrap-bar{flex:1;display:flex;height:28px;border:1px solid #86efac;border-radius:6px;overflow:hidden;background:#fff;}
+  .scrap-seg{display:flex;align-items:center;justify-content:center;font-size:11px;color:#065f46;font-weight:600;overflow:hidden;white-space:nowrap;
+    background:repeating-linear-gradient(135deg,#bbf7d0 0 10px,#86efac 0 20px);border-right:1px solid #15803d;}
+  .scrap-seg:last-child{border-right:none;}
+  .scrap-rec{display:inline-flex;align-items:center;gap:3px;background:#15803d;color:#fff;border-radius:8px;padding:1px 6px;font-size:10px;margin-left:4px;}
+  .spec-badge{display:inline-block;background:#15803d;color:#fff;border-radius:4px;padding:0 5px;font-size:10.5px;font-weight:600;margin-right:4px;letter-spacing:0.5px;}
+  .empty{padding:26px;text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:12px;}
+  .err{background:#fef2f2;border:1px solid #f5c2c2;color:#8f1d1d;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:13.5px;}
+  .err ul{margin:6px 0 0;padding-left:20px;}
+  .tag{display:inline-block;font-size:11.5px;border-radius:4px;padding:1px 6px;background:#f1f5f9;border:1px solid var(--line);color:#475569;margin-left:6px;}
+  details{margin-top:14px;font-size:12.5px;color:var(--muted);}
+  details summary{cursor:pointer;color:var(--brand-d);font-weight:600;}
+  details p{margin:8px 0 0;line-height:1.8;}
+  @media print{
+    body{background:#fff;} .top{background:#111c2e !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .card{box-shadow:none;page-break-inside:avoid;} .actions,.no-print{display:none !important;}
+    .seg,.waste{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+  <script src="vendor/xlsx.full.min.js"></script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>型材下料排料工具</h1>
+    <p class="sub">铝型材一维下料优化 · 自动套裁 · 锯缝计入 · 余料统计 · <b style="color:#ffd699">内置报价系统</b></p>
+    <div class="rule">
+      <span>原料 6000 mm / 根</span>
+      <span>锯片厚度 3.5 mm</span>
+      <span>规格 2020 / 2040 / 3030 / 3060 / 4040 / 4080 / 自定义</span>
+      <span style="background:rgba(255,210,150,.25);border-color:rgba(255,210,150,.4)">报价 · 自动算物料+加工+人工+税</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="card">
+    <h2>一、参数设置</h2>
+    <div class="grid4">
+      <label>原料长度（mm）
+        <input id="stockLen" type="number" value="6000" min="100" step="1" />
+      </label>
+      <label>锯片厚度 / 锯缝（mm）
+        <input id="kerf" type="number" value="3.5" min="0" step="0.1" />
+      </label>
+      <label>切口计算方式
+        <select id="cutMode">
+          <option value="perPiece">每段计 1 刀（默认，与参考图一致）</option>
+          <option value="nminus1">每根首件不计刀（n-1 刀）</option>
+        </select>
+      </label>
+      <label>可回收余料下限（mm）
+        <input id="reuseMin" type="number" value="300" min="0" step="10" />
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>二、下料需求</h2>
+      <div class="btns no-print">
+        <button class="mini" id="btnAdd">+ 添加一行</button>
+        <button class="mini" id="btnDemo">载入示例</button>
+        <button class="mini" id="btnCase">载入参考案例</button>
+        <button class="mini danger" id="btnClear">清空</button>
+        <button class="mini" id="btnImport">导入 Excel 文件</button>
+        <input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none">
+      </div>
+    </div>
+    <div class="scroll">
+      <table class="input-table">
+        <thead>
+          <tr>
+            <th style="width:26%">型材规格</th>
+            <th style="width:26%">单件长度（mm）</th>
+            <th style="width:22%">数量（根）</th>
+            <th style="width:74px">操作</th>
+          </tr>
+        </thead>
+        <tbody id="reqBody"></tbody>
+      </table>
+    </div>
+    <datalist id="specList">
+      <option value="2020"></option>
+      <option value="2040"></option>
+      <option value="3030"></option>
+      <option value="3060"></option>
+      <option value="4040"></option>
+      <option value="4080"></option>
+    </datalist>
+    <div class="hint">
+      规格可直接输入任意截面（如 <code>2020</code>、<code>4040</code>、<code>6060</code>）；不同规格型材分开排料，不会混装在同一个 6 m 原料上。
+    </div>
+  </section>
+
+  <div class="card actions">
+    <button class="primary" id="btnRun">开始排料</button>
+    <button id="btnCsv" disabled>导出 CSV 清单</button>
+    <button id="btnDxf" disabled>导出 DXF 图纸</button>
+    <select id="dxfMode">
+      <option value="merged">合并为一个文件</option>
+      <option value="perSpec">每规格一个文件</option>
+      <option value="perBar">每根料一个文件（ZIP）</option>
+    </select>
+    <button id="btnPrint" disabled>打印 / 导出 PDF</button>
+    <button id="btnQuote" class="primary">导出报价单</button>
+    <div class="spacer"></div>
+    <span class="hint" style="margin:0" id="runInfo"></span>
+  </div>
+
+  <section class="card">
+    <h2>三、报价参数</h2>
+    <div class="grid4">
+      <label>2020 型材（元/m）<input id="pPrice2020" type="number" value="20" min="0" step="0.1" /></label>
+      <label>2040 型材（元/m）<input id="pPrice2040" type="number" value="27" min="0" step="0.1" /></label>
+      <label>3030 型材（元/m）<input id="pPrice3030" type="number" value="30" min="0" step="0.1" /></label>
+      <label>3060 型材（元/m）<input id="pPrice3060" type="number" value="35" min="0" step="0.1" /></label>
+      <label>4040 型材（元/m）<input id="pPrice4040" type="number" value="35" min="0" step="0.1" /></label>
+      <label>4080 型材（元/m）<input id="pPrice4080" type="number" value="40" min="0" step="0.1" /></label>
+      <label>其他规格（元/m）<input id="pPriceOther" type="number" value="25" min="0" step="0.1" /></label>
+      <label>通用连接件（元/个）<input id="pConn" type="number" value="3" min="0" step="0.1" /></label>
+      <label>M6 攻丝孔（元/孔）<input id="pHole" type="number" value="3" min="0" step="0.1" /></label>
+      <label>M6 螺栓（元/颗）<input id="pBolt" type="number" value="0.3" min="0" step="0.01" /></label>
+      <label>每件接头（个）<input id="cConn" type="number" value="0" min="0" step="1" /></label>
+      <label>每件攻丝孔（孔）<input id="cHole" type="number" value="0" min="0" step="1" /></label>
+      <label>每件螺栓（颗）<input id="cBolt" type="number" value="0" min="0" step="1" /></label>
+      <label>人工（元/天）<input id="pLabor" type="number" value="500" min="0" step="10" /></label>
+      <label>人工天数<input id="dLabor" type="number" value="0" min="0" step="0.5" /></label>
+      <label>管理费（%）<input id="pFee" type="number" value="3" min="0" step="0.5" /></label>
+      <label>利润（%）<input id="pProf" type="number" value="5" min="0" step="0.5" /></label>
+      <label>税率（%）<input id="pTax" type="number" value="13" min="0" step="0.5" /></label>
+      <label>余料 ≥ 300mm 损耗（%）<input id="pLossRecycle" type="number" value="5" min="0" step="0.5" /></label>
+      <label>余料 &lt; 300mm 损耗（%）<input id="pLossScrap" type="number" value="10" min="0" step="0.5" /></label>
+    </div>
+    <div class="hint">
+      <b>物料费</b>：按 <b>净料长 × 单价 × (1 + 损耗率)</b> 计算——每根切完后按余料分档加价，余料 ≥ 300mm（可回收，下次再用）按 5% 加损耗、余料 < 300mm（不可回收/扔掉）按 10% 加损耗。<b>可回收余料本身不计入客户成本</b>（因为下次还能用）。型材按规格自动取价（2020/2040/3030/3060/4040/4080），未列出规格按"其他规格"价。<br>
+      <b>加工费</b>：接头、攻丝孔、螺栓按"每件用量 × 成品件数"自动算，按需填写默认值（默认 0，仅算物料）。<br>
+      <b>人工费</b>：手动输入天数（按项目复杂度估算）；管理费、利润、税率均按物料+加工+人工合计为基数。
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>四、余料库（本地持久化）</h2>
+    <div class="stats" id="scrapStats">
+      <div class="stat"><div class="k">余料库存</div><div class="v" id="scrapTotal">0 根 / 0 mm</div><div class="u">当前可用</div></div>
+      <div class="stat"><div class="k">累计消耗</div><div class="v" id="scrapConsumed">0 根 / 0 mm</div><div class="u">历史已用</div></div>
+      <div class="stat good"><div class="k">二次利用率</div><div class="v" id="scrapUtil">0.0%</div><div class="u">消耗 ÷ 入库累计</div></div>
+      <div class="stat"><div class="k">本次消耗</div><div class="v" id="scrapUsedNow">0 件 / 0 mm</div><div class="u">本轮余料</div></div>
+      <div class="stat"><div class="k">本次新增</div><div class="v" id="scrapNewNow">0 根 / 0 mm</div><div class="u">本轮入库</div></div>
+    </div>
+    <div class="hint">
+      <b>机制</b>：每次排料后，自动把"余料 ≥ 300mm 的根"存入本地数据库；下次新需求导入时，<b>优先用余料填充需求</b>（按规格匹配、按长度从大到小），没用上整根料的进整根排料流程，减少原材料浪费。
+      数据保存在本机应用数据中，关闭程序不丢；可随时导出 CSV / 清空。
+    </div>
+    <div class="scroll" style="margin:12px 0"><table id="scrapTable">
+      <thead><tr><th>规格</th><th>余料长度（mm）</th><th>状态</th><th>入库日期</th><th>消耗/备注</th><th>来源</th></tr></thead>
+      <tbody id="scrapTbody"></tbody>
+    </table></div>
+    <div>
+      <button id="btnExportScrap">导出余料库 CSV</button>
+      <button id="btnCleanConsumed">清理已用余料</button>
+      <button id="btnClearScrap" class="danger">清空整个余料库</button>
+      <span class="hint" style="margin-left:10px" id="scrapHint"></span>
+    </div>
+  </section>
+
+  <div id="result"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var $ = function(s){ return document.querySelector(s); };
+  var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  var DEFAULT_ROWS = [
+    { spec:'2020', len:600,  qty:20 },
+    { spec:'2040', len:1200, qty:10 },
+    { spec:'3030', len:800,  qty:10 }
+  ];
+
+  /* 参考案例：附件 P42 切割清单（MayTec 20x20 / 20x40，切口 3.5 mm） */
+  var CASE_ROWS = [
+    { spec:'2020', len:1200, qty:2 },
+    { spec:'2020', len:1500, qty:6 },
+    { spec:'2020', len:1640, qty:2 },
+    { spec:'2020', len:1320, qty:4 },
+    { spec:'2020', len:900,  qty:5 },
+    { spec:'2020', len:680,  qty:8 },
+    { spec:'2020', len:420,  qty:6 },
+    { spec:'2020', len:400,  qty:9 },
+    { spec:'2020', len:360,  qty:19 },
+    { spec:'2020', len:240,  qty:4 },
+    { spec:'2020', len:200,  qty:9 },
+    { spec:'2040', len:1200, qty:2 }
+  ];
+
+  var lastResult = null;
+
+  /* ---------------- 工具函数 ---------------- */
+  function fmt(v){
+    if (v === null || v === undefined || isNaN(v)) return '';
+    var r = Math.round(v * 10) / 10;
+    return (Math.abs(r - Math.round(r)) < 1e-9) ? String(Math.round(r)) : r.toFixed(1);
+  }
+  function hueOf(v){
+    var h = Math.round((Math.abs(v) * 137.508) % 360);
+    return isNaN(h) ? 0 : h;
+  }
+  function seqText(items){
+    var map = {}, order = [];
+    items.forEach(function(L){
+      var k = String(L);
+      if (!(k in map)){ map[k] = { L:L, c:0 }; order.push(L); }
+      map[k].c++;
+    });
+    return order.sort(function(a,b){ return b - a; }).map(function(L){
+      var e = map[String(L)];
+      return e.c > 1 ? fmt(e.L) + '×' + e.c : fmt(e.L);
+    }).join(' / ');
+  }
+
+  /* ---------------- 输入行 ---------------- */
+  function rowHTML(spec, len, qty){
+    return '<tr>' +
+      '<td><input class="spec" list="specList" placeholder="如 2020 / 4040" value="' + (spec || '') + '"></td>' +
+      '<td><input class="len" type="number" min="1" step="0.5" placeholder="mm" value="' + (len || '') + '"></td>' +
+      '<td><input class="qty" type="number" min="1" step="1" placeholder="数量" value="' + (qty || '') + '"></td>' +
+      '<td class="op" style="text-align:center"><button class="mini danger del">删除</button></td>' +
+    '</tr>';
+  }
+  function addRow(spec, len, qty){
+    var tb = $('#reqBody');
+    var tmp = document.createElement('tbody');
+    tmp.innerHTML = rowHTML(spec, len, qty);
+    tb.appendChild(tmp.firstChild);
+  }
+  function setRows(rows){
+    $('#reqBody').innerHTML = '';
+    rows.forEach(function(r){ addRow(r.spec, r.len, r.qty); });
+  }
+  function readRows(){
+    var out = [];
+    $$('#reqBody tr').forEach(function(tr){
+      var spec = tr.querySelector('.spec').value.trim();
+      var lenRaw = tr.querySelector('.len').value;
+      var qtyRaw = tr.querySelector('.qty').value;
+      if (!spec && !lenRaw && !qtyRaw) return;
+      out.push({ spec: spec, len: parseFloat(lenRaw), qty: parseInt(qtyRaw, 10), tr: tr });
+    });
+    return out;
+  }
+
+  /* ---------------- 排料算法 ---------------- */
+  /* 单规格装箱：Best-Fit Decreasing（降序） + 消除优化 + 随机重启取最优 */
+  function cutsOf(n, mode){ return mode === 'nminus1' ? Math.max(0, n - 1) : n; }
+  function usedOf(b, kerf, mode){ return b.sum + kerf * cutsOf(b.n, mode); }
+
+  function packOnce(pieces, stockLen, kerf, mode, rnd){
+    var sorted = pieces.slice().sort(function(a,b){ return b - a; });
+    var bins = [];
+    sorted.forEach(function(L){
+      var best = null, bestUsed = -Infinity, second = null, secondUsed = -Infinity;
+      for (var i = 0; i < bins.length; i++){
+        var b = bins[i];
+        var nu = b.sum + L + kerf * cutsOf(b.n + 1, mode);
+        if (nu <= stockLen + 1e-6){
+          if (nu > bestUsed){ second = best; secondUsed = bestUsed; best = b; bestUsed = nu; }
+          else if (nu > secondUsed){ second = b; secondUsed = nu; }
+        }
+      }
+      var target = best;
+      if (rnd && second && rnd() < 0.08) target = second;
+      if (target){ target.sum += L; target.n += 1; target.items.push(L); }
+      else { bins.push({ sum: L, n: 1, items: [L] }); }
+    });
+    eliminate(bins, stockLen, kerf, mode);
+    return bins;
+  }
+
+  /* 尝试整根消除：把某一根上的件全部塞进其它根的余量里，成功即少用一根 */
+  function eliminate(bins, stockLen, kerf, mode){
+    var guard = 0, improved = true;
+    while (improved && guard++ < 40){
+      improved = false;
+      var cand = [];
+      for (var i = 0; i < bins.length; i++){
+        if (bins[i].n > 0 && bins[i].n <= 12) cand.push(i);
+      }
+      cand.sort(function(a,b){
+        if (bins[a].n !== bins[b].n) return bins[a].n - bins[b].n;
+        return usedOf(bins[b], kerf, mode) - usedOf(bins[a], kerf, mode);
+      });
+      for (var c = 0; c < cand.length; c++){
+        var vi = cand[c];
+        var victim = bins[vi];
+        var others = [];
+        for (var j = 0; j < bins.length; j++){
+          if (j === vi) continue;
+          others.push({ sum: bins[j].sum, n: bins[j].n, items: bins[j].items.slice() });
+        }
+        var items = victim.items.slice().sort(function(a,b){ return b - a; });
+        var ok = true;
+        for (var t = 0; t < items.length; t++){
+          var L = items[t], best = null, bestUsed = -Infinity;
+          for (var k = 0; k < others.length; k++){
+            var b = others[k];
+            var nu = b.sum + L + kerf * cutsOf(b.n + 1, mode);
+            if (nu <= stockLen + 1e-6 && nu > bestUsed){ best = b; bestUsed = nu; }
+          }
+          if (best){ best.sum += L; best.n += 1; best.items.push(L); }
+          else { ok = false; break; }
+        }
+        if (ok){
+          bins.length = 0;
+          for (var m = 0; m < others.length; m++) bins.push(others[m]);
+          improved = true;
+          break;
+        }
+      }
+    }
+  }
+
+  function packBest(pieces, stockLen, kerf, mode){
+    var best = packOnce(pieces, stockLen, kerf, mode, null);
+    var tries = pieces.length > 150 ? 60 : 140;
+    for (var i = 0; i < tries; i++){
+      var cand = packOnce(pieces, stockLen, kerf, mode, Math.random);
+      if (cand.length < best.length) best = cand;
+    }
+    return best;
+  }
+
+  /* ---------------- 主流程 ---------------- */
+  function run(){
+    var stockLen = parseFloat($('#stockLen').value);
+    var kerf = parseFloat($('#kerf').value);
+    var mode = $('#cutMode').value;
+    var reuseMin = parseFloat($('#reuseMin').value);
+    if (isNaN(stockLen) || stockLen <= 0) return showError(['原料长度必须为正数。']);
+    if (isNaN(kerf) || kerf < 0) return showError(['锯片厚度必须为 0 或正数。']);
+    if (isNaN(reuseMin) || reuseMin < 0) reuseMin = 0;
+
+    var rows = readRows();
+    if (!rows.length) return showError(['请至少填写一行下料需求。']);
+
+    var errs = [];
+    var groups = {}, order = [];
+    rows.forEach(function(r, idx){
+      var no = '第 ' + (idx + 1) + ' 行：';
+      if (!r.spec){ errs.push(no + '型材规格未填写。'); return; }
+      if (isNaN(r.len) || r.len <= 0){ errs.push(no + '单件长度无效。'); return; }
+      if (isNaN(r.qty) || r.qty < 1){ errs.push(no + '数量无效。'); return; }
+      if (r.len + kerf > stockLen + 1e-6){
+        errs.push(no + '单件 ' + fmt(r.len) + ' mm 加上锯缝后超过原料长度 ' + fmt(stockLen) + ' mm，无法下料。');
+        return;
+      }
+      if (!(r.spec in groups)){ groups[r.spec] = []; order.push(r.spec); }
+      for (var i = 0; i < r.qty; i++) groups[r.spec].push(r.len);
+    });
+    if (errs.length) return showError(errs);
+
+    order.sort(function(a, b){
+      return a.localeCompare(b, 'zh-Hans-CN', { numeric: true });
+    });
+
+    var t0 = Date.now();
+    var result = { params: { stockLen: stockLen, kerf: kerf, mode: mode, reuseMin: reuseMin }, groups: [], total: {} };
+    var tot = { bars: 0, needCount: 0, needLen: 0, kerfWaste: 0, residual: 0, reuseLen: 0, reuseCount: 0, fromScrapCount: 0, newScrapCount: 0 };
+
+    order.forEach(function(spec){
+      var pieces = groups[spec];
+
+      // Step 1a: 先算"如果不用余料库"需要多少根（对比基线）
+      var binsIfNone = packBest(pieces, stockLen, kerf, mode);
+      var barsIfNone = binsIfNone.length;
+
+      // Step 1b: 再用余料库填充（按规格匹配、按长度从大到小消耗）
+      var consumed = consumeScrapForSpec(spec, pieces);
+      var piecesToPack = consumed.left;
+
+      // Step 2: 剩余需求走整根排料
+      var bins = packBest(piecesToPack, stockLen, kerf, mode);
+      var needLen = pieces.reduce(function(a, b){ return a + b; }, 0);
+      var pieceCount = pieces.length;
+      var nCuts = 0, sumKerf = 0, residual = 0;
+      var reuseCount = 0, reuseLen = 0, rest = 0;
+
+      bins.forEach(function(b){
+        var cuts = cutsOf(b.n, mode);
+        var used = b.sum + kerf * cuts;
+        var res = stockLen - used;
+        b.used = used; b.res = res; b.kerfSum = kerf * cuts;
+        nCuts += cuts; sumKerf += b.kerfSum; residual += res;
+        if (res >= reuseMin){ reuseCount++; reuseLen += res; }
+        else { rest += res; }
+      });
+
+      // Step 3: 把新排出的可回收余料入库
+      var addedScraps = storeNewScraps(spec, bins, reuseMin);
+
+      var stockTotal = stockLen * bins.length;
+      var g = {
+        spec: spec, pieces: pieces, pieceCount: pieceCount, needLen: needLen,
+        bins: bins, barCount: bins.length,
+        barsIfNone: barsIfNone,        // 不消耗余料需要的新料根数
+        barsSaved: barsIfNone - bins.length, // 省下的根数（≥0）
+        kerfSum: sumKerf, residual: residual,
+        utilization: stockTotal > 0 ? needLen / stockTotal : 0,
+        reuseCount: reuseCount, reuseLen: reuseLen, scrapLen: rest,
+        fromScrapCount: consumed.details.length,
+        fromScrapDetails: consumed.details,
+        newScrapCount: addedScraps
+      };
+      result.groups.push(g);
+
+      tot.bars += g.barCount; tot.needCount += pieceCount; tot.needLen += needLen;
+      tot.kerfWaste += sumKerf; tot.residual += residual;
+      tot.reuseLen += reuseLen; tot.reuseCount += reuseCount;
+      tot.fromScrapCount += consumed.details.length;
+      tot.newScrapCount += addedScraps;
+      tot.barsIfNone = (tot.barsIfNone || 0) + barsIfNone;
+      tot.barsSaved = (tot.barsSaved || 0) + (barsIfNone - bins.length);
+    });
+
+    var stockTotalAll = stockLen * tot.bars;
+    tot.utilization = stockTotalAll > 0 ? tot.needLen / stockTotalAll : 0;
+    result.total = tot;
+    result.ms = Date.now() - t0;
+    lastResult = result;
+
+    // 渲染余料库 stats
+    scrapStats.usedNow = tot.fromScrapCount;
+    scrapStats.newNow = tot.newScrapCount;
+    // 本轮消耗 / 新增总长度（mm）
+    var usedNowLen = 0;
+    result.groups.forEach(function(g){
+      (g.fromScrapDetails || []).forEach(function(d){ usedNowLen += d.scrapLen; });
+    });
+    var newNowLen = 0;
+    result.groups.forEach(function(g){
+      g.bins.forEach(function(b){
+        if (b.res >= reuseMin) newNowLen += b.res;
+      });
+    });
+    scrapStats.usedNowLen = usedNowLen;
+    scrapStats.newNowLen = newNowLen;
+    renderScrapDB(scrapStats);
+
+    render(result);
+    $('#btnCsv').disabled = false;
+    $('#btnDxf').disabled = false;
+    $('#btnPrint').disabled = false;
+    $('#runInfo').textContent = '计算完成，用时 ' + result.ms + ' ms';
+  }
+
+  /* ---------------- 报价系统 ---------------- */
+  var lastQuote = null;
+
+  /* ---------------- 余料库（localStorage） ---------------- */
+  var SCRAP_KEY = 'scrapDB_v1';
+  var scrapStats = { total: 0, consumed: 0, usedNow: 0, newNow: 0 };
+
+  function loadScrapsDB(){
+    try {
+      var raw = localStorage.getItem(SCRAP_KEY);
+      if (!raw) return { items: [] };
+      var db = JSON.parse(raw);
+      if (!db.items) db.items = [];
+      return db;
+    } catch(e){ return { items: [] }; }
+  }
+  function saveScrapsDB(db){
+    try { localStorage.setItem(SCRAP_KEY, JSON.stringify(db)); } catch(e){}
+  }
+
+  // 按 spec 匹配需求长度，返回 {left:[仍需新料的件], details:[{scrolledId, scrapLen, need, date}]}
+  // 策略：余料按长度 DESC 排序，需求按长度 DESC 排序；每根余料从大到小匹配，
+  //       挑能塞下的「最大需求件」（best-fit decreasing）——保证消耗最多余料段，
+  //       新料用量最少。
+  function consumeScrapForSpec(spec, pieces){
+    var db = loadScrapsDB();
+    var details = [];
+
+    var pool = db.items
+      .filter(function(it){ return !it.consumed && it.spec === spec; })
+      .map(function(it){ return { src: it, remaining: it.len, pieces: [] }; });
+    pool.sort(function(a, b){ return b.remaining - a.remaining; });
+
+    // 需求副本按长度 DESC 排序
+    var remaining = pieces.slice().sort(function(a, b){ return b - a; });
+
+    for (var i = 0; i < pool.length; i++){
+      var entry = pool[i];
+      var src = entry.src;
+
+      // 在这段余料上贪婪切件：每轮找能塞下的最大件，切掉，记录。
+      // 直到：切不下任何件 / 剩余 < 300mm 入库阈值 才停。
+      while (true){
+        var fitIdx = -1;
+        for (var j = 0; j < remaining.length; j++){
+          if (remaining[j] <= entry.remaining){
+            fitIdx = j;
+            break;
+          }
+        }
+        if (fitIdx < 0) break;
+        var need = remaining[fitIdx];
+        remaining.splice(fitIdx, 1);
+        entry.remaining -= need;
+        entry.pieces.push(need);
+        if (entry.remaining < 300) break; // 剩下的太短，入不了库，不必再切
+      }
+
+      // 这段余料已用，标记消耗
+      src.consumed = true;
+      src.consumeDate = new Date().toISOString();
+      src.consumeFor = src.len - entry.remaining;
+
+      if (entry.pieces.length){
+        // 每件都记一条 details（保留旧的 details 形态），供绿色可视化逐段画
+        entry.pieces.forEach(function(p){
+          details.push({
+            scrapId: src.id,
+            scrapLen: src.len,
+            scrapSpec: src.spec,
+            need: p,
+            date: src.date
+          });
+        });
+        // 剩下的部分如果还能入库，就当新余料入库（能二次利用）
+        if (entry.remaining >= 300){
+          db.items.push({
+            id: 'scrap-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '-' + i,
+            spec: src.spec,
+            len: entry.remaining,
+            date: new Date().toISOString(),
+            src: '余料二次切',
+            consumed: false
+          });
+        }
+      }
+      // 没切到任何件：把这整段余料"原样"留着（不动 scrap.consumed）
+      // ——其实它已经被 src.consumed = true 改了。回滚一下，让它仍是可用余料
+      if (!entry.pieces.length){
+        src.consumed = false;
+        src.consumeDate = undefined;
+        src.consumeFor = undefined;
+      }
+    }
+
+    saveScrapsDB(db);
+    return { left: remaining, details: details };
+  }
+
+  // 把新排出的可回收余料入库
+  function storeNewScraps(spec, bins, reuseMin){
+    var db = loadScrapsDB();
+    var added = 0;
+    bins.forEach(function(b){
+      if (b.res >= reuseMin){
+        db.items.push({
+          id: 'scrap-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+          spec: spec, len: b.res,
+          date: new Date().toISOString(),
+          src: '排料自动',
+          consumed: false
+        });
+        added++;
+      }
+    });
+    if (added) saveScrapsDB(db);
+    return added;
+  }
+
+  function fmtDate(iso){
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function renderScrapDB(stats){
+    stats = stats || scrapStats;
+    var db = loadScrapsDB();
+    var avail = db.items.filter(function(x){ return !x.consumed; });
+    var consumed = db.items.filter(function(x){ return x.consumed; });
+
+    // 长度统计（mm）
+    var availLen = avail.reduce(function(a, x){ return a + x.len; }, 0);
+    var consumedLen = consumed.reduce(function(a, x){ return a + x.len; }, 0);
+    var totalLenAll = availLen + consumedLen;
+    // 二次利用率 = 累计已消耗 / 入库累计长度
+    var util = totalLenAll > 0 ? consumedLen / totalLenAll : 0;
+
+    $('#scrapTotal').textContent = avail.length + ' 根 / ' + Math.round(availLen) + ' mm';
+    $('#scrapConsumed').textContent = consumed.length + ' 根 / ' + Math.round(consumedLen) + ' mm';
+    $('#scrapUtil').textContent = (util * 100).toFixed(1) + '%';
+
+    // 本次消耗 / 新增
+    var usedNowLen = stats.usedNowLen || 0;
+    var newNowLen = stats.newNowLen || 0;
+    $('#scrapUsedNow').textContent = stats.usedNow + ' 件 / ' + Math.round(usedNowLen) + ' mm';
+    $('#scrapNewNow').textContent = stats.newNow + ' 根 / ' + Math.round(newNowLen) + ' mm';
+
+    var tbody = $('#scrapTbody');
+    if (!avail.length){
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999;padding:20px">余料库为空。完成一次排料后会自动入库。</td></tr>';
+    } else {
+      var html = '';
+      // 按规格、长度降序
+      avail.sort(function(a, b){
+        if (a.spec !== b.spec) return a.spec.localeCompare(b.spec, 'zh-Hans-CN', {numeric: true});
+        return b.len - a.len;
+      });
+      avail.forEach(function(x){
+        html += '<tr>' +
+          '<td>' + x.spec + '</td>' +
+          '<td class="r">' + fmt(x.len) + '</td>' +
+          '<td><span style="color:#1a7f37">可回收</span></td>' +
+          '<td>' + fmtDate(x.date) + '</td>' +
+          '<td style="font-size:11px;color:#666">' + (x.src || '—') + '</td>' +
+          '<td>—</td>' +
+          '</tr>';
+      });
+      tbody.innerHTML = html;
+    }
+    $('#scrapHint').textContent = '当前库存：' + avail.length + ' 根（含 ' + Math.round(availLen) +
+      ' mm 余料）；累计消耗 ' + consumed.length + ' 根 / ' + Math.round(consumedLen) +
+      ' mm；二次利用率 ' + (util * 100).toFixed(1) + '%。';
+  }
+
+  function exportScrapCSV(){
+    var db = loadScrapsDB();
+    var L = ['余料库（localStorage 持久化）', '导出时间,' + new Date().toLocaleString('zh-CN')];
+    L.push('规格,余料长度(mm),状态,入库日期,消耗日期,消耗于(mm),来源,ID');
+    db.items.forEach(function(x){
+      L.push([
+        x.spec, x.len, x.consumed ? '已消耗' : '可回收',
+        fmtDate(x.date),
+        x.consumed ? fmtDate(x.consumeDate) : '',
+        x.consumeFor || '',
+        x.src || '',
+        x.id
+      ].map(function(v){ return '"' + String(v).replace(/"/g, '""') + '"'; }).join(','));
+    });
+    var name = '余料库_' + new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.csv';
+    downloadBlob(name, '\ufeff' + L.join('\r\n'), 'text/csv;charset=utf-8;');
+  }
+
+  function cleanConsumedScrap(){
+    var db = loadScrapsDB();
+    var before = db.items.length;
+    db.items = db.items.filter(function(x){ return !x.consumed; });
+    saveScrapsDB(db);
+    renderScrapDB();
+    alert('已清理 ' + (before - db.items.length) + ' 条已用余料。当前库存 ' + db.items.length + ' 根。');
+  }
+
+  function clearScrapDB(){
+    if (!confirm('确认清空整个余料库？此操作不可撤销。')) return;
+    localStorage.removeItem(SCRAP_KEY);
+    renderScrapDB();
+    alert('余料库已清空。');
+  }
+
+  function readPriceMap(){
+    var map = {
+      '2020': parseFloat($('#pPrice2020').value || 0),
+      '2040': parseFloat($('#pPrice2040').value || 0),
+      '3030': parseFloat($('#pPrice3030').value || 0),
+      '3060': parseFloat($('#pPrice3060').value || 0),
+      '4040': parseFloat($('#pPrice4040').value || 0),
+      '4080': parseFloat($('#pPrice4080').value || 0)
+    };
+    var other = parseFloat($('#pPriceOther').value || 0);
+    return { map: map, other: other };
+  }
+
+  function calcQuote(res){
+    var p = readPriceMap();
+    var pConn = parseFloat($('#pConn').value || 0);
+    var pHole = parseFloat($('#pHole').value || 0);
+    var pBolt = parseFloat($('#pBolt').value || 0);
+    var cConn = parseFloat($('#cConn').value || 0);
+    var cHole = parseFloat($('#cHole').value || 0);
+    var cBolt = parseFloat($('#cBolt').value || 0);
+    var pLabor = parseFloat($('#pLabor').value || 0);
+    var dLabor = parseFloat($('#dLabor').value || 0);
+    var pFee = parseFloat($('#pFee').value || 0);
+    var pProf = parseFloat($('#pProf').value || 0);
+    var pTax = parseFloat($('#pTax').value || 0);
+    var pLossRecycle = parseFloat($('#pLossRecycle').value || 0);
+    var pLossScrap = parseFloat($('#pLossScrap').value || 0);
+    var reuseMin = parseFloat($('#reuseMin').value || 300);
+
+    // 物料费 = 净料长 × 单价 × (1 + 损耗率)
+    // 可回收余料不算到客户头上，只对每根净料按"该根余料分档损耗率"加价
+    var matCost = 0;       // 物料费（含损耗）
+    var matPure = 0;       // 净料成本（不含损耗）
+    var lossCost = 0;      // 损耗加价合计
+    var netLenM = 0;       // 净料总长（m，所有规格合计）
+    var recycleBars = 0;   // 可回收料数（余料 ≥ 300mm）
+    var scrapBars = 0;     // 不可回收料数（余料 < 300mm）
+    var breakdown = [];
+
+    res.groups.forEach(function(g){
+      var price = (!isNaN(p.map[g.spec]) && p.map[g.spec] !== undefined) ? p.map[g.spec] : p.other;
+      var specBars = 0, specPure = 0, specLoss = 0, specNetM = 0;
+      var specRecycle = 0, specScrap = 0;
+
+      g.bins.forEach(function(b){
+        specBars++;
+
+        var lossRate;
+        if (b.res >= reuseMin){
+          lossRate = pLossRecycle / 100;   // 可回收：5%
+          specRecycle++;
+        } else {
+          lossRate = pLossScrap / 100;     // 不可回收：10%
+          specScrap++;
+        }
+
+        var netM = b.sum / 1000;           // 该根净料长（m）
+        var netCost = netM * price;        // 净料成本（元）
+        var lossAmt = netCost * lossRate;  // 损耗加价（元）
+
+        specPure += netCost;
+        specLoss += lossAmt;
+        specNetM += netM;
+      });
+
+      var specAmt = specPure + specLoss;
+      matCost += specAmt;
+      matPure += specPure;
+      lossCost += specLoss;
+      netLenM += specNetM;
+      recycleBars += specRecycle;
+      scrapBars += specScrap;
+
+      breakdown.push({
+        spec: g.spec, bars: specBars,
+        recycleBars: specRecycle, scrapBars: specScrap,
+        netM: specNetM,
+        pure: specPure, loss: specLoss, amt: specAmt,
+        price: price
+      });
+    });
+
+    var totalPieces = res.total.needCount;
+    var connCnt = Math.round(totalPieces * cConn);
+    var holeCnt = Math.round(totalPieces * cHole);
+    var boltCnt = Math.round(totalPieces * cBolt);
+
+    var connAmt = connCnt * pConn;
+    var holeAmt = holeCnt * pHole;
+    var boltAmt = boltCnt * pBolt;
+    var procCost = connAmt + holeAmt + boltAmt;
+
+    var laborCost = pLabor * dLabor;
+    var sub = matCost + procCost + laborCost;
+    var fee = sub * pFee / 100;
+    var prof = sub * pProf / 100;
+    var preTax = sub + fee + prof;
+    var tax = preTax * pTax / 100;
+    var total = preTax + tax;
+
+    return {
+      matCost: matCost, matPure: matPure, lossCost: lossCost, netLenM: netLenM,
+      procCost: procCost, laborCost: laborCost,
+      sub: sub, fee: fee, prof: prof, preTax: preTax, tax: tax, total: total,
+      connCnt: connCnt, holeCnt: holeCnt, boltCnt: boltCnt,
+      connAmt: connAmt, holeAmt: holeAmt, boltAmt: boltAmt,
+      breakdown: breakdown,
+      recycleBars: recycleBars, scrapBars: scrapBars,
+      rates: { pConn: pConn, pHole: pHole, pBolt: pBolt,
+               cConn: cConn, cHole: cHole, cBolt: cBolt,
+               pLabor: pLabor, dLabor: dLabor,
+               pFee: pFee, pProf: pProf, pTax: pTax,
+               pLossRecycle: pLossRecycle, pLossScrap: pLossScrap }
+    };
+  }
+
+  function renderQuote(q, res){
+    var html = '<section class="card">';
+    html += '<h2>八、报价汇总（基于本排料结果自动计算）</h2>';
+    html += '<div class="stats">' +
+      stat('净料总长', q.netLenM.toFixed(2), 'm') +
+      stat('净料成本', q.matPure.toFixed(2), '元') +
+      stat('损耗加价', q.lossCost.toFixed(2), '元', 'warn') +
+      stat('物料费合计', q.matCost.toFixed(2), '元') +
+      stat('加工费', q.procCost.toFixed(2), '元') +
+      stat('人工费', q.laborCost.toFixed(2), '元') +
+      stat('管理费+利润', (q.fee+q.prof).toFixed(2), '元') +
+    '</div>';
+    html += '<div class="stats">' +
+      stat('不含税合计', q.preTax.toFixed(2), '元', 'good') +
+      stat('含税总价', '¥' + q.total.toFixed(2), '元', 'good') +
+    '</div>';
+
+    html += '<h3 style="margin:14px 0 8px;font-size:13.5px">物料费明细（按净料长 × 单价 × 损耗率）</h3>';
+    html += '<div class="scroll" style="margin-bottom:14px"><table>' +
+      '<thead><tr><th>型材规格</th><th>用料根数</th><th>净料总长<br/>（m）</th><th>可回收<br/>≥300mm</th><th>不可回收<br/>&lt;300mm</th><th>净料成本（元）</th><th>损耗加价（元）</th><th>物料费合计（元）</th></tr></thead><tbody>';
+    q.breakdown.forEach(function(r){
+      html += '<tr><td>' + r.spec + '</td><td>' + r.bars + '</td><td class="r">' + r.netM.toFixed(2) + '</td><td>' + r.recycleBars + '</td><td>' + r.scrapBars + '</td><td class="r">' + r.pure.toFixed(2) + '</td><td class="r">' + r.loss.toFixed(2) + '</td><td class="r">' + r.amt.toFixed(2) + '</td></tr>';
+    });
+    html += '<tr style="background:#fafcff;font-weight:600"><td colspan="2">合计（' + (q.recycleBars + q.scrapBars) + ' 根）</td><td class="r">' + q.netLenM.toFixed(2) + '</td><td>' + q.recycleBars + '</td><td>' + q.scrapBars + '</td><td class="r">' + q.matPure.toFixed(2) + '</td><td class="r">' + q.lossCost.toFixed(2) + '</td><td class="r">' + q.matCost.toFixed(2) + '</td></tr>';
+    html += '</tbody></table></div>';
+
+    html += '<div class="hint"><b>损耗说明</b>：物料费 = 净料长 × 单价 × (1 + 损耗率)。每根切完后按余料分档加价——余料 ≥ 300mm（可回收，下次再用）按 ' + q.rates.pLossRecycle + '% 加损耗；余料 < 300mm（不可回收/扔掉）按 ' + q.rates.pLossScrap + '% 加损耗。可回收余料本身不算到客户头上。本批次可回收 <b>' + q.recycleBars + '</b> 根、不可回收 <b>' + q.scrapBars + '</b> 根。</div>';
+
+    html += '<h3 style="margin:14px 0 8px;font-size:13.5px">加工费明细</h3>';
+    html += '<div class="scroll" style="margin-bottom:14px"><table>' +
+      '<thead><tr><th>加工项目</th><th>数量</th><th>不含税单价（元）</th><th>不含税金额（元）</th></tr></thead><tbody>';
+    html += '<tr><td>通用连接件（' + q.rates.cConn + ' 个/件 × ' + res.total.needCount + ' 件）</td><td>' + q.connCnt + ' 个</td><td class="r">' + q.rates.pConn.toFixed(2) + '</td><td class="r">' + q.connAmt.toFixed(2) + '</td></tr>';
+    html += '<tr><td>M6 攻丝孔（' + q.rates.cHole + ' 孔/件 × ' + res.total.needCount + ' 件）</td><td>' + q.holeCnt + ' 孔</td><td class="r">' + q.rates.pHole.toFixed(2) + '</td><td class="r">' + q.holeAmt.toFixed(2) + '</td></tr>';
+    html += '<tr><td>M6 螺栓（' + q.rates.cBolt + ' 颗/件 × ' + res.total.needCount + ' 件）</td><td>' + q.boltCnt + ' 颗</td><td class="r">' + q.rates.pBolt.toFixed(2) + '</td><td class="r">' + q.boltAmt.toFixed(2) + '</td></tr>';
+    html += '<tr style="background:#fafcff;font-weight:600"><td colspan="3">加工费小计</td><td class="r">' + q.procCost.toFixed(2) + '</td></tr>';
+    html += '</tbody></table></div>';
+
+    html += '<h3 style="margin:14px 0 8px;font-size:13.5px">总价汇总</h3>';
+    html += '<div class="scroll"><table>' +
+      '<thead><tr><th>项目</th><th>金额（元）</th></tr></thead><tbody>';
+    html += '<tr><td>净料成本（净料 ' + q.netLenM.toFixed(2) + ' m × 各规格单价）</td><td class="r">' + q.matPure.toFixed(2) + '</td></tr>';
+    html += '<tr><td>+ 余料损耗加价（可回收 ' + q.recycleBars + ' 根 × ' + q.rates.pLossRecycle + '% + 不可回收 ' + q.scrapBars + ' 根 × ' + q.rates.pLossScrap + '%，按净料×损耗率计）</td><td class="r">' + q.lossCost.toFixed(2) + '</td></tr>';
+    html += '<tr style="background:#fafcff"><td><b>物料费合计</b></td><td class="r"><b>' + q.matCost.toFixed(2) + '</b></td></tr>';
+    html += '<tr><td>加工费</td><td class="r">' + q.procCost.toFixed(2) + '</td></tr>';
+    html += '<tr><td>人工费（' + q.rates.dLabor + ' 天 × ' + q.rates.pLabor.toFixed(2) + ' 元/天）</td><td class="r">' + q.laborCost.toFixed(2) + '</td></tr>';
+    html += '<tr style="background:#fafcff"><td><b>（物料+加工+人工）小计</b></td><td class="r"><b>' + q.sub.toFixed(2) + '</b></td></tr>';
+    html += '<tr><td>+ 管理费 ' + q.rates.pFee + '%</td><td class="r">' + q.fee.toFixed(2) + '</td></tr>';
+    html += '<tr><td>+ 利润 ' + q.rates.pProf + '%</td><td class="r">' + q.prof.toFixed(2) + '</td></tr>';
+    html += '<tr style="background:#f0f4f8"><td><b>= 不含税合计</b></td><td class="r"><b>' + q.preTax.toFixed(2) + '</b></td></tr>';
+    html += '<tr><td>× ' + q.rates.pTax + '% 税</td><td class="r">' + q.tax.toFixed(2) + '</td></tr>';
+    html += '<tr style="background:#fff3e0"><td><b>= 含税总价</b></td><td class="r" style="font-size:16px"><b>¥' + q.total.toFixed(2) + '</b></td></tr>';
+    html += '</tbody></table></div>';
+
+    html += '<div class="hint">报价口径仅作估算参考。实际报价以最终商务对接为准。点击上方"导出报价单"可生成 CSV 文件。</div>';
+    html += '</section>';
+    return html;
+  }
+
+  function buildQuoteCSV(res, q){
+    var p = res.params;
+    var L = [];
+    var esc = function(v){ return '"' + String(v).replace(/"/g, '""') + '"'; };
+    L.push(['型材下料报价单（基于排料结果自动生成）'].map(esc).join(','));
+    L.push(['生成时间', new Date().toLocaleString('zh-CN')].map(esc).join(','));
+    L.push(['原料长度(mm)', fmt(p.stockLen), '锯缝(mm)', fmt(p.kerf), '切口方式', p.mode === 'nminus1' ? '每根首件不计刀' : '每段计1刀'].map(esc).join(','));
+    L.push('');
+
+    L.push(['一、报价参数'].map(esc).join(','));
+    L.push(['项目','数值'].map(esc).join(','));
+    q.breakdown.forEach(function(r){
+      L.push([r.spec + ' 型材单价（元/m）', r.price.toFixed(2)].map(esc).join(','));
+    });
+    L.push(['其他规格型材单价（元/m）', parseFloat($('#pPriceOther').value || 0).toFixed(2)].map(esc).join(','));
+    L.push(['通用连接件（元/个）', q.rates.pConn.toFixed(2)].map(esc).join(','));
+    L.push(['M6 攻丝孔（元/孔）', q.rates.pHole.toFixed(2)].map(esc).join(','));
+    L.push(['M6 螺栓（元/颗）', q.rates.pBolt.toFixed(2)].map(esc).join(','));
+    L.push(['每件接头数', q.rates.cConn].map(esc).join(','));
+    L.push(['每件攻丝孔数', q.rates.cHole].map(esc).join(','));
+    L.push(['每件螺栓数', q.rates.cBolt].map(esc).join(','));
+    L.push(['人工（元/天）', q.rates.pLabor.toFixed(2)].map(esc).join(','));
+    L.push(['人工天数', q.rates.dLabor].map(esc).join(','));
+    L.push(['管理费（%）', q.rates.pFee.toFixed(2)].map(esc).join(','));
+    L.push(['利润（%）', q.rates.pProf.toFixed(2)].map(esc).join(','));
+    L.push(['税率（%）', q.rates.pTax.toFixed(2)].map(esc).join(','));
+    L.push(['余料可回收损耗阈值（mm）', parseFloat($('#reuseMin').value || 300)].map(esc).join(','));
+    L.push(['余料 ≥ 阈值 损耗（%）', q.rates.pLossRecycle.toFixed(2)].map(esc).join(','));
+    L.push(['余料 < 阈值 损耗（%）', q.rates.pLossScrap.toFixed(2)].map(esc).join(','));
+    L.push('');
+
+    L.push(['二、报价明细'].map(esc).join(','));
+    L.push(['物料费（按净料长 × 单价 × 损耗率，可回收余料不算成本）'].map(esc).join(','));
+    L.push(['型材规格','用料根数','净料总长(m)','可回收(≥300mm)','不可回收(<300mm)','净料成本(元)','损耗加价(元)','物料费合计(元)'].map(esc).join(','));
+    q.breakdown.forEach(function(r){
+      L.push([r.spec, r.bars, r.netM.toFixed(2), r.recycleBars, r.scrapBars, r.pure.toFixed(2), r.loss.toFixed(2), r.amt.toFixed(2)].map(esc).join(','));
+    });
+    L.push(['合计', q.recycleBars + q.scrapBars, q.netLenM.toFixed(2), q.recycleBars, q.scrapBars, q.matPure.toFixed(2), q.lossCost.toFixed(2), q.matCost.toFixed(2)].map(esc).join(','));
+    L.push('');
+
+    L.push(['加工费'].map(esc).join(','));
+    L.push(['项目','数量','不含税单价(元)','不含税金额(元)'].map(esc).join(','));
+    L.push(['通用连接件', q.connCnt + ' 个', q.rates.pConn.toFixed(2), q.connAmt.toFixed(2)].map(esc).join(','));
+    L.push(['M6 攻丝孔', q.holeCnt + ' 孔', q.rates.pHole.toFixed(2), q.holeAmt.toFixed(2)].map(esc).join(','));
+    L.push(['M6 螺栓', q.boltCnt + ' 颗', q.rates.pBolt.toFixed(2), q.boltAmt.toFixed(2)].map(esc).join(','));
+    L.push(['加工费小计', '', '', q.procCost.toFixed(2)].map(esc).join(','));
+    L.push('');
+
+    L.push(['人工费'].map(esc).join(','));
+    L.push([q.rates.dLabor + ' 天 × ' + q.rates.pLabor.toFixed(2) + ' 元/天', q.laborCost.toFixed(2)].map(esc).join(','));
+    L.push('');
+
+    L.push(['总价汇总'].map(esc).join(','));
+    L.push(['项目','金额(元)'].map(esc).join(','));
+    L.push(['净料成本（净料 ' + q.netLenM.toFixed(2) + ' m × 各规格单价）', q.matPure.toFixed(2)].map(esc).join(','));
+    L.push(['+ 余料损耗加价（可回收 ' + q.recycleBars + ' 根 × ' + q.rates.pLossRecycle + '% + 不可回收 ' + q.scrapBars + ' 根 × ' + q.rates.pLossScrap + '%，按净料×损耗率计）', q.lossCost.toFixed(2)].map(esc).join(','));
+    L.push(['物料费合计', q.matCost.toFixed(2)].map(esc).join(','));
+    L.push(['加工费', q.procCost.toFixed(2)].map(esc).join(','));
+    L.push(['人工费', q.laborCost.toFixed(2)].map(esc).join(','));
+    L.push(['（物料+加工+人工）小计', q.sub.toFixed(2)].map(esc).join(','));
+    L.push(['+ 管理费 ' + q.rates.pFee + '%', q.fee.toFixed(2)].map(esc).join(','));
+    L.push(['+ 利润 ' + q.rates.pProf + '%', q.prof.toFixed(2)].map(esc).join(','));
+    L.push(['= 不含税合计', q.preTax.toFixed(2)].map(esc).join(','));
+    L.push(['× ' + q.rates.pTax + '% 税', q.tax.toFixed(2)].map(esc).join(','));
+    L.push(['= 含税总价', q.total.toFixed(2)].map(esc).join(','));
+    L.push('');
+
+    L.push(['排料汇总'].map(esc).join(','));
+    L.push(['下料根数', res.total.bars].map(esc).join(','));
+    L.push(['成品件数', res.total.needCount].map(esc).join(','));
+    L.push(['成品总长（mm）', fmt(res.total.needLen)].map(esc).join(','));
+    L.push(['切口损耗（mm）', fmt(res.total.kerfWaste)].map(esc).join(','));
+    L.push(['余料合计（mm）', fmt(res.total.residual)].map(esc).join(','));
+    L.push(['综合利用率', (res.total.utilization * 100).toFixed(1) + '%'].map(esc).join(','));
+
+    return L.join('\r\n');
+  }
+
+  function downloadQuote(){
+    if (!lastResult || !lastQuote){
+      alert('请先点击「开始排料」生成报价结果，再点「导出报价单」。\n\n注：报价是基于排料结果自动计算的，必须先排料才能导出。');
+      return;
+    }
+    var csv = buildQuoteCSV(lastResult, lastQuote);
+    var d = new Date();
+    var name = '型材下料报价单_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' +
+      pad(d.getHours()) + pad(d.getMinutes()) + '.csv';
+    downloadBlob(name, '\ufeff' + csv, 'text/csv;charset=utf-8;');
+  }
+
+  function showError(list){
+    $('#result').innerHTML = '<div class="err"><b>无法排料，请检查输入：</b><ul>' +
+      list.map(function(e){ return '<li>' + e + '</li>'; }).join('') + '</ul></div>';
+    $('#btnCsv').disabled = true;
+    $('#btnDxf').disabled = true;
+    $('#btnPrint').disabled = true;
+    lastResult = null;
+    lastQuote = null;
+    $('#runInfo').textContent = '';
+  }
+
+  /* 清空结果区与导出按钮状态 */
+  function resetOutput(){
+    $('#result').innerHTML = '';
+    $('#runInfo').textContent = '';
+    $('#btnCsv').disabled = true;
+    $('#btnDxf').disabled = true;
+    $('#btnPrint').disabled = true;
+    lastResult = null;
+    lastQuote = null;
+  }
+
+  /* ---------------- 渲染 ---------------- */
+  function render(res){
+    var p = res.params, t = res.total;
+    var html = '';
+
+    html += '<section class="card">';
+    html += '<h2>五、排料汇总</h2>';
+    html += '<div class="stats">' +
+      stat('下料根数', t.bars, '根') +
+      stat('成品总长', fmt(t.needLen), 'mm') +
+      stat('成品件数', t.needCount, '件') +
+      stat('切口损耗', fmt(t.kerfWaste), 'mm') +
+      stat('余料合计', fmt(t.residual), 'mm') +
+      stat('综合利用率', (t.utilization * 100).toFixed(1), '%', 'good') +
+    '</div>';
+    html += '<div class="stats">' +
+      stat('余料库消耗', t.fromScrapCount, '件', 'good') +
+      stat('本次新增可回收', t.newScrapCount, '根', 'good') +
+      stat('如不用余料需', (t.barsIfNone || 0), '根新料') +
+      stat('实际使用', t.bars, '根新料') +
+      stat('节省', (t.barsSaved || 0), '根', t.barsSaved ? 'good' : '') +
+    '</div>';
+    html += '<div class="hint">' +
+      '原料 ' + fmt(p.stockLen) + ' mm／根，锯缝 ' + fmt(p.kerf) + ' mm，' +
+      (p.mode === 'nminus1' ? '每根首件不计刀（n-1 刀）' : '每段计 1 刀') + '；' +
+      '可回收余料（≥ ' + fmt(p.reuseMin) + ' mm）共 <b>' + t.reuseCount + '</b> 处、合计 <b>' + fmt(t.reuseLen) + ' mm</b>。' +
+      (t.fromScrapCount > 0 ? '<br>✅ 本次排料从余料库消耗了 <b>' + t.fromScrapCount + '</b> 件成品（不占用新原料）' : '<br>本次未消耗余料库') +
+      (t.newScrapCount > 0 ? '；新增 <b>' + t.newScrapCount + '</b> 根可回收余料已自动入库' : '') + '。' +
+    '</div>';
+    html += '</section>';
+
+    var rowsHtml = '';
+    var barsHtml = '';
+    var idx = 0;
+    res.groups.forEach(function(g){
+      // 余料库直用面板
+      if (g.fromScrapDetails && g.fromScrapDetails.length){
+        // 按 scrapId 去重 + 聚合到段
+        var segments = {}; // id -> {spec, scrapLen, needs:[...]}
+        g.fromScrapDetails.forEach(function(d){
+          if (!segments[d.scrapId]) segments[d.scrapId] = {
+            scrapId: d.scrapId, spec: d.scrapSpec || g.spec, scrapLen: d.scrapLen, needs: []
+          };
+          segments[d.scrapId].needs.push(d.need);
+        });
+        var segList = Object.keys(segments).map(function(k){ return segments[k]; });
+        segList.sort(function(a, b){ return b.scrapLen - a.scrapLen; });
+        var totalPieces = g.fromScrapDetails.length;
+
+        var sHtml = '<div class="scrap-block">' +
+          '<div class="scrap-block-title">' +
+            '<span class="pill">♻ 余料库直用（' + g.spec + '）</span>' +
+            '消耗余料 <b>' + segList.length + '</b> 段、共切出 <b>' + totalPieces + '</b> 件 ' +
+            '<span style="color:#15803d">→ 省下新原料</span>' +
+          '</div>';
+        segList.forEach(function(seg, k){
+          // 实际剩余 = 原长 - 所有切出的件长
+          var usedLen = 0;
+          for (var i = 0; i < seg.needs.length; i++) usedLen += seg.needs[i];
+          var waste = seg.scrapLen - usedLen;
+          // 把多段合并到一根 bar 上：每段切出的件用一个 seg，剩余一段
+          var inner = '';
+          seg.needs.forEach(function(p){
+            var labelShort = p >= seg.scrapLen * 0.04 ? fmt(p) : '';
+            inner += '<span class="scrap-seg" title="成品 ' + fmt(p) + ' mm" style="flex:' + p + '">' + labelShort + '</span>';
+          });
+          if (waste > 0.05){
+            var labelShort = waste >= seg.scrapLen * 0.06 ? '余 ' + fmt(waste) : '';
+            inner += '<span class="waste" title="余料 ' + fmt(waste) + ' mm" style="flex:' + waste + ';min-width:4px">' + labelShort + '</span>';
+          }
+          sHtml += '<div class="bar-row">' +
+            '<div class="bar-label">' +
+              '<span class="spec-badge" title="余料规格">' + seg.spec + '</span>' +
+              '余料#' + (k+1) +
+              '<br><span style="font-size:10px;color:#94a3b8">原长 ' + fmt(seg.scrapLen) + ' / 切 ' + seg.needs.length + ' 件</span>' +
+            '</div>' +
+            '<div class="scrap-bar">' + inner + '</div>' +
+            '<div class="bar-tail">→ ' + seg.needs.length + ' 件<span class="scrap-rec">♻ ' + seg.spec + '</span></div>' +
+          '</div>';
+        });
+        sHtml += '</div>';
+        barsHtml += sHtml;
+      }
+
+      g.bins.forEach(function(b){
+        idx++;
+        rowsHtml += '<tr>' +
+          '<td>' + idx + '</td>' +
+          '<td>' + g.spec + '</td>' +
+          '<td class="l">' + seqText(b.items) + '</td>' +
+          '<td>' + b.n + '</td>' +
+          '<td class="r">' + fmt(b.sum) + '</td>' +
+          '<td class="r">' + fmt(b.kerfSum) + '</td>' +
+          '<td class="r">' + fmt(b.res) + (b.res >= p.reuseMin ? ' <span class="tag">可回收</span>' : '') + '</td>' +
+        '</tr>';
+      });
+      barsHtml += '<div class="card" style="box-shadow:none">';
+      barsHtml += '<div class="card-head"><h3>型材 ' + g.spec + '</h3>' +
+        '<span class="badge">' + g.barCount + ' 根 6m 料 / ' + g.pieceCount + ' 件</span></div>';
+      barsHtml += '<div class="gstat">需求总长 <b>' + fmt(g.needLen) + '</b> mm ｜ 切口损耗 <b>' + fmt(g.kerfSum) +
+        '</b> mm ｜ 余料 <b>' + fmt(g.residual) + '</b> mm（其中可回收 <b>' + fmt(g.reuseLen) + '</b> mm）｜ 利用率 <b>' +
+        (g.utilization * 100).toFixed(1) + '%</b></div>';
+      g.bins.forEach(function(b, i){
+        barsHtml += barRow(g.spec + '-' + pad(i + 1), b, p);
+      });
+      barsHtml += '</div>';
+    });
+
+    html += '<section class="card">';
+    html += '<h2>六、排料示意图</h2>';
+    html += '<div class="legend">' +
+      '<span><i style="background:hsl(210,70%,82%)"></i>按长度着色：同长度同色</span>' +
+      '<span><i style="background:#475569;width:4px"></i>锯缝 ' + fmt(p.kerf) + ' mm</span>' +
+      '<span><i class="waste" style="background:repeating-linear-gradient(45deg,#e8edf3,#e8edf3 6px,#f6f8fb 6px,#f6f8fb 12px)"></i>余料 / 料头</span>' +
+      '<span><i style="background:repeating-linear-gradient(135deg,#bbf7d0 0 6px,#86efac 0 12px);border-color:#86efac"></i>♻ 余料库直用（未占用新原料）</span>' +
+      '</div>';
+    html += barsHtml;
+    html += '</section>';
+
+    html += '<section class="card">';
+    html += '<h2>七、切割清单（可直接交加工）</h2>';
+    html += '<div class="scroll"><table><thead><tr>' +
+      '<th style="width:52px">序号</th><th style="width:90px">型材规格</th><th>切割顺序（mm）</th>' +
+      '<th style="width:64px">件数</th><th style="width:96px">成品长</th><th style="width:96px">切口合计</th><th style="width:118px">剩余长度</th>' +
+      '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
+    html += '<details><summary>排料规则说明</summary><p>' +
+      '1. 同一根 ' + fmt(p.stockLen) + ' mm 原料上只排同一规格型材，不同截面不混排。<br>' +
+      '2. 每段切割占用 = 成品长度 + 锯缝 ' + fmt(p.kerf) + ' mm' + (p.mode === 'nminus1' ? '（每根首件不计刀）' : '（每段计 1 刀）') + '。<br>' +
+      '3. 算法目标：用料根数最少，其次兼顾余料集中（便于留作备用料）。采用降序最佳适配 + 整根消除优化 + 多次随机重启取最优解。<br>' +
+      '4. 余料 ≥ ' + fmt(p.reuseMin) + ' mm 标记为"可回收"，其余为料头废料。' +
+      '</p></details>';
+    html += '</section>';
+
+    // 计算并渲染报价
+    var quote = calcQuote(res);
+    lastQuote = quote;
+    html += renderQuote(quote, res);
+    $('#result').innerHTML = html;
+  }
+
+  function stat(k, v, unit, cls){
+    return '<div class="stat ' + (cls || '') + '"><div class="k">' + k + '</div><div class="v">' + v +
+      (unit ? '<small>' + unit + '</small>' : '') + '</div></div>';
+  }
+  function pad(n){ return n < 10 ? '0' + n : String(n); }
+
+  function barRow(label, b, p){
+    var items = b.items.slice().sort(function(a, c){ return c - a; });
+    var h = '';
+    items.forEach(function(L, i){
+      if (i > 0) h += '<span class="kerfmark"></span>';
+      var hue = hueOf(L);
+      var show = L >= p.stockLen * 0.055;
+      h += '<span class="seg" title="' + fmt(L) + ' mm" style="flex:' + L + ';background:hsl(' + hue + ',70%,84%);border-right:1px solid hsl(' + hue + ',45%,60%)">' +
+        (show ? fmt(L) : '') + '</span>';
+    });
+    if (b.res > 0.05){
+      h += '<span class="kerfmark"></span>';
+      h += '<span class="waste" style="flex:' + b.res + ';min-width:4px" title="余料 ' + fmt(b.res) + ' mm">' + (b.res >= p.stockLen * 0.06 ? '余 ' + fmt(b.res) : '') + '</span>';
+    }
+    var tail = '<b>余 ' + fmt(b.res) + '</b>' + (b.res >= p.reuseMin ? ' <span class="rec">可回收</span>' : '');
+    return '<div class="bar-row"><div class="bar-label">' + label + '</div><div class="bar">' + h + '</div><div class="bar-tail">' + tail + '</div></div>';
+  }
+
+  /* ---------------- 导出 ---------------- */
+  function buildCSV(res){
+    var p = res.params, t = res.total;
+    var L = [];
+    var q = function(v){ return '"' + String(v).replace(/"/g, '""') + '"'; };
+    L.push(['型材下料排料方案'].map(q).join(','));
+    L.push(['原料长度(mm)', fmt(p.stockLen), '锯缝(mm)', fmt(p.kerf),
+            '切口方式', p.mode === 'nminus1' ? '每根首件不计刀' : '每段计1刀'].map(q).join(','));
+    L.push('');
+    L.push(['汇总'].map(q).join(','));
+    L.push(['型材规格','需求件数','需求总长(mm)','用料根数','成品总长(mm)','切口损耗(mm)','余料合计(mm)','可回收余料(mm)','利用率'].map(q).join(','));
+    res.groups.forEach(function(g){
+      L.push([g.spec, g.pieceCount, fmt(g.needLen), g.barCount, fmt(g.needLen), fmt(g.kerfSum),
+              fmt(g.residual), fmt(g.reuseLen), (g.utilization * 100).toFixed(1) + '%'].map(q).join(','));
+    });
+    L.push(['合计', t.needCount, fmt(t.needLen), t.bars, fmt(t.needLen), fmt(t.kerfWaste),
+            fmt(t.residual), fmt(t.reuseLen), (t.utilization * 100).toFixed(1) + '%'].map(q).join(','));
+    L.push('');
+    L.push(['切割清单'].map(q).join(','));
+    L.push(['序号','型材规格','切割顺序(mm)','件数','成品长(mm)','切口合计(mm)','剩余长度(mm)'].map(q).join(','));
+    var i = 0;
+    res.groups.forEach(function(g){
+      g.bins.forEach(function(b){
+        i++;
+        L.push([i, g.spec, seqText(b.items), b.n, fmt(b.sum), fmt(b.kerfSum), fmt(b.res)].map(q).join(','));
+      });
+    });
+    return L.join('\r\n');
+  }
+
+  function downloadCSV(){
+    if (!lastResult) return;
+    var csv = buildCSV(lastResult);
+    var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+    var d = new Date();
+    var name = '型材下料方案_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' +
+      pad(d.getHours()) + pad(d.getMinutes()) + '.csv';
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+  }
+
+  /* ---------------- 导出 DXF 图纸（第二版画法：每根料一个矩形框 + 切割线 + 标注） ---------------- */
+  var BAR_H = 40, BAR_GAP = 60;
+
+  function gc(code, val){ return String(code) + '\r\n' + String(val) + '\r\n'; }
+  function num(v){ return String(Math.round(Number(v) * 1000) / 1000); }
+  function estTextW(t, h){
+    var w = 0;
+    for (var i = 0; i < t.length; i++) w += (t.charCodeAt(i) > 255 ? 1.0 : 0.58) * h;
+    return w;
+  }
+  function safeName(s){ return String(s).replace(/[\\\/:*?"<>|\s]/g, '_'); }
+
+  /* 汇总成待绘制的料行 */
+  function collectBars(res){
+    var bars = [], sn = 0;
+    res.groups.forEach(function(g){
+      g.bins.forEach(function(b, i){
+        var segs = b.items.slice().sort(function(a, c){ return c - a; }).map(function(L){
+          sn++;
+          return { len: L, sn: sn };
+        });
+        bars.push({ spec: g.spec, label: g.spec + '-' + pad(i + 1), segs: segs, res: b.res });
+      });
+    });
+    return bars;
+  }
+
+  function buildDXF(bars, specList, p){
+    var stockLen = p.stockLen, kerf = p.kerf;
+    var s = '';
+
+    /* ---- HEADER ---- */
+    var totalH = bars.length * (BAR_H + BAR_GAP) + 60;
+    var minY = 0 - totalH;
+    s += gc(0,'SECTION') + gc(2,'HEADER');
+    s += gc(9,'$ACADVER') + gc(1,'AC1009');
+    s += gc(9,'$INSUNITS') + gc(70,4);
+    s += gc(9,'$EXTMIN') + gc(10,-60) + gc(20,minY) + gc(30,0);
+    s += gc(9,'$EXTMAX') + gc(10, stockLen + 60) + gc(20, 90) + gc(30,0);
+    s += gc(0,'ENDSEC');
+
+    /* ---- TABLES ---- */
+    var colors = [1,3,4,5,6,2];
+    var layers = [];
+    specList.forEach(function(sp, i){
+      layers.push({ name: 'P_' + sp, color: colors[i % colors.length], ltype: 'CONTINUOUS' });
+    });
+    layers.push({ name:'FRAME', color:7, ltype:'CONTINUOUS' });
+    layers.push({ name:'CUT',   color:1, ltype:'DASHED' });
+    layers.push({ name:'DIM',   color:3, ltype:'CONTINUOUS' });
+    layers.push({ name:'WASTE', color:8, ltype:'CONTINUOUS' });
+
+    s += gc(0,'SECTION') + gc(2,'TABLES');
+    s += gc(0,'TABLE') + gc(2,'LTYPE') + gc(70,2);
+    s += gc(0,'LTYPE') + gc(2,'CONTINUOUS') + gc(70,0) + gc(3,'Solid line') + gc(72,65) + gc(73,0) + gc(40,0);
+    s += gc(0,'LTYPE') + gc(2,'DASHED') + gc(70,0) + gc(3,'Dashed __ __ __') + gc(72,65) + gc(73,2) + gc(40,7.5) + gc(49,5) + gc(49,-2.5);
+    s += gc(0,'ENDTAB');
+    s += gc(0,'TABLE') + gc(2,'LAYER') + gc(70, layers.length);
+    layers.forEach(function(L){
+      s += gc(0,'LAYER') + gc(2, L.name) + gc(70,0) + gc(62, L.color) + gc(6, L.ltype);
+    });
+    s += gc(0,'ENDTAB');
+    s += gc(0,'ENDSEC');
+
+    /* ---- ENTITIES ---- */
+    s += gc(0,'SECTION') + gc(2,'ENTITIES');
+    function line(layer, x1, y1, x2, y2){
+      s += gc(0,'LINE') + gc(8, layer) +
+           gc(10, num(x1)) + gc(20, num(y1)) + gc(30, 0) +
+           gc(11, num(x2)) + gc(21, num(y2)) + gc(31, 0);
+    }
+    function text(layer, x, y, h, t){
+      s += gc(0,'TEXT') + gc(8, layer) +
+           gc(10, num(x)) + gc(20, num(y)) + gc(30, 0) +
+           gc(40, num(h)) + gc(1, t);
+    }
+
+    /* 图头说明 */
+    text('DIM', 0, 55, 14, 'CUTTING LAYOUT  STOCK=' + fmt(stockLen) + 'MM  KERF=' + fmt(kerf) + 'MM  BARS=' + bars.length);
+    text('DIM', 0, 32, 9, 'N# = SEQUENCE NO.   RES = REMAINING LENGTH   ALL DIMENSIONS IN MM');
+
+    var yTop = 0;
+    bars.forEach(function(b){
+      var y1 = yTop, y0 = yTop - BAR_H;
+      var layer = 'P_' + b.spec;
+
+      /* 原料外框 */
+      line('FRAME', 0, y0, stockLen, y0);
+      line('FRAME', 0, y1, stockLen, y1);
+      line('FRAME', 0, y0, 0, y1);
+      line('FRAME', stockLen, y0, stockLen, y1);
+
+      /* 料号 + 余料标签 */
+      text('DIM', 0, y1 + 8, 11, b.label + (b.res > 0.05 ? '   RES ' + fmt(b.res) : '   RES 0'));
+
+      var x = 0, prevX = null;
+      b.segs.forEach(function(sg){
+        var L = sg.len;
+        line(layer, x, y0, x + L, y0);
+        line(layer, x, y1, x + L, y1);
+        /* 切割位置（虚线，贯穿上下） */
+        if (prevX === null || Math.abs(x - prevX) > 0.01){
+          line('CUT', x, y0 - 6, x, y1 + 6);
+        }
+        line('CUT', x + L, y0 - 6, x + L, y1 + 6);
+        prevX = x + L;
+
+        /* 长度文字 */
+        var t = fmt(L), th = Math.min(9, Math.max(4, L / 12));
+        var tw = estTextW(t, th);
+        if (L >= tw + 8) text('DIM', x + L / 2 - tw / 2, y0 + BAR_H / 2 - th / 2, th, t);
+
+        /* 件号 */
+        var ns = 'N' + sg.sn, nh = Math.min(7, Math.max(3.2, L / 18));
+        var nw = estTextW(ns, nh);
+        if (L >= nw + 8) text('DIM', x + L / 2 - nw / 2, y1 - nh - 4, nh, ns);
+
+        x += L + kerf;
+      });
+
+      /* 余料 */
+      if (b.res > 0.05){
+        var rx0 = x, rx1 = stockLen;
+        line('WASTE', rx0, y0, rx1, y0);
+        line('WASTE', rx0, y1, rx1, y1);
+        if (rx1 - rx0 > 0.5) line('WASTE', rx1, y0, rx1, y1);
+        var rt = 'RES ' + fmt(b.res), rh = Math.min(8, Math.max(3.5, (rx1 - rx0) / 14));
+        var rw = estTextW(rt, rh);
+        if (rx1 - rx0 >= rw + 8){
+          text('DIM', rx0 + (rx1 - rx0) / 2 - rw / 2, y0 + BAR_H / 2 - rh / 2, rh, rt);
+        }
+      }
+
+      yTop -= (BAR_H + BAR_GAP);
+    });
+
+    s += gc(0,'ENDSEC');
+    s += gc(0,'EOF');
+    return s;
+  }
+
+  function exportDXF(mode){
+    if (!lastResult) return;
+    var res = lastResult, p = res.params;
+    var allSpecs = res.groups.map(function(g){ return g.spec; });
+    var bars = collectBars(res);
+    var d = new Date();
+    var st = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '_' +
+             pad(d.getHours()) + pad(d.getMinutes());
+
+    if (mode === 'perSpec'){
+      res.groups.forEach(function(g){
+        var sub = bars.filter(function(b){ return b.spec === g.spec; });
+        downloadBlob('型材下料图纸_' + safeName(g.spec) + '_' + st + '.dxf',
+                     buildDXF(sub, [g.spec], p), 'application/dxf');
+      });
+    } else if (mode === 'perBar'){
+      var files = [];
+      res.groups.forEach(function(g){
+        var sub = bars.filter(function(b){ return b.spec === g.spec; });
+        sub.forEach(function(b, i){
+          files.push({ name: safeName(g.spec) + '_bar' + pad(i + 1) + '.dxf',
+                       data: new TextEncoder().encode(buildDXF([b], [g.spec], p)) });
+        });
+      });
+      downloadBlob('型材下料图纸_分根_' + st + '.zip', zipStore(files), 'application/zip');
+    } else {
+      downloadBlob('型材下料图纸_全部_' + st + '.dxf', buildDXF(bars, allSpecs, p), 'application/dxf');
+    }
+  }
+
+  /* ---------------- ZIP（store 无压缩，UTF-8 文件名） ---------------- */
+  var CRC_TABLE = null;
+  function crc32(u8){
+    if (!CRC_TABLE){
+      CRC_TABLE = new Uint32Array(256);
+      for (var n = 0; n < 256; n++){
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        CRC_TABLE[n] = c >>> 0;
+      }
+    }
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < u8.length; i++) crc = CRC_TABLE[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zipStore(files){
+    function u16(v){ return [v & 0xFF, (v >>> 8) & 0xFF]; }
+    function u32(v){ return [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]; }
+    var enc = new TextEncoder();
+    var parts = [], central = [], offset = 0;
+    files.forEach(function(f){
+      var nameB = enc.encode(f.name);
+      var crc = crc32(f.data), size = f.data.length;
+      var local = [].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0),
+                             u16(0), u16(0), u32(crc), u32(size), u32(size),
+                             u16(nameB.length), u16(0));
+      parts.push(new Uint8Array(local), nameB, f.data);
+      var cd = [].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0),
+                         u16(0), u16(0), u32(crc), u32(size), u32(size),
+                         u16(nameB.length), u16(0), u16(0), u16(0), u16(0),
+                         u32(0), u32(offset));
+      central.push(new Uint8Array(cd), nameB);
+      offset += local.length + nameB.length + size;
+    });
+    var cdSize = central.reduce(function(a, b){ return a + b.length; }, 0);
+    var eocd = new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0),
+                                       u16(files.length), u16(files.length),
+                                       u32(cdSize), u32(offset), u16(0)));
+    var all = parts.concat(central, [eocd]);
+    var total = all.reduce(function(a, b){ return a + b.length; }, 0);
+    var outB = new Uint8Array(total), pos = 0;
+    all.forEach(function(b){ outB.set(b, pos); pos += b.length; });
+    return outB;
+  }
+
+  function downloadBlob(filename, data, mime){
+    var blob = new Blob([data], { type: mime || 'application/octet-stream' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 3000);
+  }
+
+  /* ---------------- 事件绑定 ---------------- */
+  $('#btnAdd').addEventListener('click', function(){ addRow('', '', ''); });
+  $('#btnDemo').addEventListener('click', function(){
+    setRows(DEFAULT_ROWS);
+    $('#stockLen').value = 6000; $('#kerf').value = 3.5;
+    resetOutput();
+  });
+  $('#btnCase').addEventListener('click', function(){
+    setRows(CASE_ROWS);
+    $('#stockLen').value = 6000; $('#kerf').value = 3.5;
+    resetOutput();
+  });
+  $('#btnClear').addEventListener('click', function(){ setRows([{ spec:'', len:'', qty:'' }]); resetOutput(); });
+  $('#reqBody').addEventListener('click', function(e){
+    if (e.target && e.target.classList.contains('del')){
+      var tr = e.target.closest('tr');
+      if (tr && $('#reqBody').children.length > 1) tr.parentNode.removeChild(tr);
+      else if (tr){ tr.querySelectorAll('input').forEach(function(i){ i.value = ''; }); }
+    }
+  });
+  $('#btnRun').addEventListener('click', run);
+  $('#btnCsv').addEventListener('click', downloadCSV);
+  $('#btnDxf').addEventListener('click', function(){ exportDXF($('#dxfMode').value); });
+  $('#btnPrint').addEventListener('click', function(){ window.print(); });
+  $('#btnQuote').addEventListener('click', downloadQuote);
+  $('#btnExportScrap').addEventListener('click', exportScrapCSV);
+  $('#btnCleanConsumed').addEventListener('click', cleanConsumedScrap);
+  $('#btnClearScrap').addEventListener('click', clearScrapDB);
+
+  /* ---------------- Excel 导入 ---------------- */
+  function normSpec(v){
+    return String(v == null ? '' : v).trim().replace(/\s+/g, '').replace(/[xX*]/g, '');
+  }
+  function toNum(v){
+    if (v == null) return NaN;
+    if (typeof v === 'number') return v;
+    return parseFloat(String(v).replace(/[^0-9.\-]/g, ''));
+  }
+  function importFromArrayBuffer(buf){
+    if (typeof XLSX === 'undefined'){
+      alert('Excel 解析组件未能加载，请重新启动本程序，或手工填写下方表格。');
+      return;
+    }
+    var wb, ws, rows;
+    try {
+      wb = XLSX.read(new Uint8Array(buf), { type:'array' });
+      ws = wb.Sheets[wb.SheetNames[0]];
+      rows = XLSX.utils.sheet_to_json(ws, { header:1, blankrows:false, defval:'' });
+    } catch(err){
+      alert('无法解析该 Excel 文件：' + err.message);
+      return;
+    }
+    if (!rows || rows.length < 2){ alert('表格为空，未读到数据行。'); return; }
+
+    var head = rows[0].map(function(h){ return String(h || '').trim(); });
+    function findCol(re){
+      for (var i = 0; i < head.length; i++){ if (re.test(head[i])) return i; }
+      return -1;
+    }
+    var ciSpec = findCol(/规格|截面|型号|料型|名称/);
+    var ciLen  = findCol(/长度|单件|下料|尺寸|mm/i);
+    var ciQty  = findCol(/数量|根数|件数|需求/);
+    var headerFound = (ciSpec >= 0 && ciLen >= 0 && ciQty >= 0);
+    if (!headerFound){ ciSpec = 0; ciLen = 1; ciQty = 2; }
+
+    var start = headerFound ? 1 : 0;
+    var parsed = [], skipped = 0;
+    for (var r = start; r < rows.length; r++){
+      var row = rows[r] || [];
+      var spec = normSpec(row[ciSpec]);
+      var len  = toNum(row[ciLen]);
+      var qty  = toNum(row[ciQty]);
+      if (!spec && !(len > 0) && !(qty > 0)) continue;
+      if (!spec || !(len > 0) || !(qty > 0)){ skipped++; continue; }
+      parsed.push({ spec: spec, len: len, qty: Math.round(qty) });
+    }
+    if (!parsed.length){
+      alert('未识别到有效数据。\n请确认表格含【型材规格 / 单件长度 / 数量】三列（可含表头）。');
+      return;
+    }
+
+    var merged = {}, order = [];
+    parsed.forEach(function(p){
+      var k = p.spec + '|' + p.len;
+      if (!merged[k]){ merged[k] = { spec:p.spec, len:p.len, qty:0 }; order.push(k); }
+      merged[k].qty += p.qty;
+    });
+    var finalRows = order.map(function(k){ return merged[k]; });
+
+    var ok = confirm('将导入 ' + finalRows.length + ' 行（原始 ' + parsed.length + ' 行）。\n'
+                   + '此操作会覆盖当前需求表格内容。\n\n继续导入吗？');
+    if (!ok) return;
+
+    setRows(finalRows);
+    resetOutput();
+    var info = document.getElementById('runInfo');
+    if (info) info.textContent = '已导入 ' + finalRows.length + ' 行需求'
+      + (skipped ? '（跳过 ' + skipped + ' 行无效数据）' : '');
+  }
+
+  $('#btnImport').addEventListener('click', function(){
+    var fi = document.getElementById('fileInput');
+    fi.value = '';
+    fi.click();
+  });
+  document.getElementById('fileInput').addEventListener('change', function(e){
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function(ev){ importFromArrayBuffer(ev.target.result); };
+    rd.onerror = function(){ alert('文件读取失败，请重试。'); };
+    rd.readAsArrayBuffer(f);
+  });
+
+  /* 初始化 */
+  setRows(DEFAULT_ROWS);
+  renderScrapDB();
+})();
+</script>
+</body>
+</html>
